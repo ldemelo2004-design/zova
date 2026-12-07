@@ -27,11 +27,11 @@ struct ZovaView: View {
                 }.tint(primary)
             } else {
                 ScrollView { VStack(alignment: .leading, spacing: 18) {
-                    Text("✦ ZOVA").font(.largeTitle.bold())
+                    HStack(spacing:10) { ZovaSymbol().frame(width:48,height:48); Text("ZOVA").font(.largeTitle.bold()) }
                     VStack(alignment: .leading, spacing: 12) {
                         Text("✧").font(.system(size: 56)).foregroundStyle(.pink)
                         Text("Seu universo começa aqui.").font(.largeTitle.bold())
-                        Text("Conheça. Crie. Pertencer.")
+                        Text("Conheça. Crie. Faça parte.")
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(24).background(LinearGradient(colors:[.purple.opacity(0.8), surface],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:24))
                     Text("Exclusivo para adultos • 18+").foregroundStyle(primary)
                     Text("Acesso indisponível: integração de conta e verificação de idade ainda não concluídas.").foregroundStyle(.secondary)
@@ -62,5 +62,20 @@ struct ZovaView: View {
         NavigationLink { VStack(spacing:16) { Text("Recurso não conectado").font(.title.bold()); Text("Esta operação exige integração e autorização verificadas. Nenhum dado foi enviado.") }.padding().navigationTitle(title) } label: {
             VStack(alignment:.leading,spacing:8) { Image(systemName:icon).foregroundStyle(tint); Text(title).font(.headline); Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }.frame(maxWidth:.infinity,minHeight:96,alignment:.leading).padding(14).background(tint.opacity(0.16),in:RoundedRectangle(cornerRadius:18))
         }.buttonStyle(.plain)
+    }
+}
+
+struct ZovaSymbol: View {
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width / 100
+            let h = g.size.height / 100
+            let gradient = LinearGradient(colors:[.pink,Color(red:0.647,green:0.541,blue:1),.cyan],startPoint:.topLeading,endPoint:.bottomTrailing)
+            ZStack {
+                Ellipse().stroke(gradient,lineWidth:4*w).frame(width:88*w,height:44*h).rotationEffect(.degrees(-38))
+                Path { p in p.move(to:CGPoint(x:20*w,y:28*h)); p.addLine(to:CGPoint(x:77*w,y:28*h)); p.addLine(to:CGPoint(x:33*w,y:72*h)); p.addLine(to:CGPoint(x:80*w,y:72*h)) }.stroke(gradient,style:StrokeStyle(lineWidth:13*w,lineCap:.round,lineJoin:.round))
+                Path { p in p.move(to:CGPoint(x:76*w,y:10*h)); for v in [(79,18),(87,21),(79,24),(76,32),(73,24),(65,21),(73,18)] { p.addLine(to:CGPoint(x:CGFloat(v.0)*w,y:CGFloat(v.1)*h)) };p.closeSubpath() }.fill(.white)
+            }
+        }.accessibilityLabel("Símbolo ZOVA")
     }
 }

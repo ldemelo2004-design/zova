@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -35,9 +36,9 @@ private val icons=listOf(Icons.Outlined.Home,Icons.Outlined.Search,Icons.Outline
         if(preview) NavigationBar(containerColor=Surface) { Root.entries.forEachIndexed { i,root -> NavigationBarItem(selected=nav.root==root,onClick={nav=nav.select(root)},icon={Icon(icons[i],null)},label={Text(tabs[i],fontSize=11.sp)},colors=NavigationBarItemDefaults.colors(indicatorColor=Color(0xFF3B285E),selectedIconColor=Primary,selectedTextColor=Primary,unselectedIconColor=Muted,unselectedTextColor=Muted)) } }
     }) { p ->
         Column(Modifier.fillMaxSize().padding(p).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment=Alignment.CenterVertically) { Text("✦ ZOVA",fontSize=30.sp,fontWeight=FontWeight.Black,color=Ink,modifier=Modifier.weight(1f)); if(preview) TextButton(onClick={preview=false}) { Text("Sair da prévia") } }
+            Row(verticalAlignment=Alignment.CenterVertically) { Image(painterResource(R.drawable.zova_symbol),"Símbolo ZOVA",Modifier.size(42.dp)); Spacer(Modifier.width(10.dp)); Text("ZOVA",fontSize=30.sp,fontWeight=FontWeight.Black,color=Ink,modifier=Modifier.weight(1f)); if(preview) TextButton(onClick={preview=false}) { Text("Sair da prévia") } }
             if(!preview) {
-                Box(Modifier.fillMaxWidth().height(220.dp).background(Brush.linearGradient(listOf(Color(0xFF2F145A),Color(0xFF592D88),Bg)),RoundedCornerShape(24.dp)).padding(24.dp)) { Column(Modifier.align(Alignment.CenterStart)) { Text("✧",fontSize=56.sp,color=Pink); Text("Seu universo começa aqui.",fontSize=30.sp,fontWeight=FontWeight.Bold); Text("Conheça. Crie. Pertencer.",color=Muted) } }
+                Box(Modifier.fillMaxWidth().height(220.dp).background(Brush.linearGradient(listOf(Color(0xFF2F145A),Color(0xFF592D88),Bg)),RoundedCornerShape(24.dp)).padding(24.dp)) { Column(Modifier.align(Alignment.CenterStart)) { Text("✧",fontSize=56.sp,color=Pink); Text("Seu universo começa aqui.",fontSize=30.sp,fontWeight=FontWeight.Bold); Text("Conheça. Crie. Faça parte.",color=Muted) } }
                 Text("Exclusivo para adultos • 18+",color=Primary)
                 Text("Acesso indisponível: integração de conta e verificação de idade ainda não concluídas.",color=Muted)
                 Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Entrar")}
