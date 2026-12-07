@@ -1,0 +1,22 @@
+name: Zova
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Zova:
+    type: application
+    platform: iOS
+    sources: [Zova]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: social.zova.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ZOVA
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework ZovaCore"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    preBuildScripts:
+      - name: Build shared Kotlin framework
+        script: |
+          cd "$SRCROOT/.."
+          gradle :shared:embedAndSignAppleFrameworkForXcode
