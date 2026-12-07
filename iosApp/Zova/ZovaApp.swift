@@ -47,11 +47,13 @@ struct ZovaView: View {
             Text("Seu universo").foregroundStyle(.secondary)
             OrbitBanner(title:"Bem-vindo à ZOVA",subtitle:"Seu universo, suas conexões",symbol:"sparkles",accent:primary)
             OrbitBanner(title:"Encontre sua conexão",subtitle:"Texto ou vídeo · 3 minutos",symbol:"heart",accent:.pink)
-            HStack { tile("Chat ao vivo","3 minutos","bubble.left",primary); tile("Vídeo","Face a face","video",.pink) }
+            HStack { NavigationLink { LocalMatchView(initialVideo:false) } label: { Label("Chat ao vivo",systemImage:"bubble.left").frame(maxWidth:.infinity,minHeight:80) }; NavigationLink { LocalMatchView(initialVideo:true) } label: { Label("Vídeo",systemImage:"video").frame(maxWidth:.infinity,minHeight:80) } }.buttonStyle(.bordered)
             Text("Entre em uma experiência").font(.title2.bold())
             HStack { tile("Salas de voz","Em grupo","mic",.cyan); tile("Festas","Atividades sociais","music.note",.orange) }
             Text("Seus espaços").font(.title2.bold()); Text("Nenhum espaço conectado.").foregroundStyle(.secondary)
-        case 1: tile("Filtros","Preferências independentes","slider.horizontal.3",primary); Text("A busca de pessoas requer acesso verificado.")
+        case 1:
+            NavigationLink { LocalFiltersView(live:false) } label: { Label("Filtros de descoberta",systemImage:"slider.horizontal.3").frame(maxWidth:.infinity,minHeight:44) }.buttonStyle(.bordered)
+            Text("Busca indisponível: serviço de conta verificada ainda não integrado.").foregroundStyle(.secondary)
         case 2:
             OrbitBanner(title:"Seu próximo encontro",subtitle:"Paixões em comum",symbol:"square.3.layers.3d",accent:primary)
             HStack { tile("Comunidades","Paixões em comum","person.3",primary); tile("Salas geográficas","Conversas","globe",.cyan) }
@@ -61,7 +63,7 @@ struct ZovaView: View {
             tile("Roleplay","Crie mundos","book",primary)
             tile("Eventos","Encontros","calendar",.orange)
             tile("Publicações","Criações e discussões","text.bubble",.pink)
-        case 3: Text("Nenhuma conversa disponível nesta prévia."); tile("Solicitações","Acesso verificado necessário","envelope",primary)
+        case 3: Text("Conversas indisponíveis: conta não conectada."); tile("Solicitações","Acesso verificado necessário","envelope",primary)
         default:
             OrbitBanner(title:"Seu universo",subtitle:"Personalize seu perfil",symbol:"person.crop.circle",accent:.pink)
             Text("Nenhuma conta conectada.")
@@ -74,7 +76,7 @@ struct ZovaView: View {
         }
     }
     private func tile(_ title: String,_ subtitle: String,_ icon: String,_ tint: Color) -> some View {
-        NavigationLink { VStack(spacing:16) { OrbitBanner(title:title,subtitle:subtitle,symbol:icon,accent:tint); Text("Nenhum dado conectado. Esta operação exige integração e autorização verificadas.").foregroundStyle(.secondary) }.padding().navigationTitle(title) } label: {
+        NavigationLink { VStack(spacing:16) { OrbitBanner(title:title,subtitle:subtitle,symbol:icon,accent:tint); Text("Serviço indisponível. Esta operação ainda não tem integração e autorização verificadas.").foregroundStyle(.secondary) }.padding().navigationTitle(title) } label: {
             VStack(alignment:.leading,spacing:8) { Image(systemName:icon).foregroundStyle(tint); Text(title).font(.headline); Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }.frame(maxWidth:.infinity,minHeight:96,alignment:.leading).padding(14).background(tint.opacity(0.16),in:RoundedRectangle(cornerRadius:18))
         }.buttonStyle(.plain)
     }
@@ -121,5 +123,59 @@ struct OrbitBanner: View {
                 Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
             }.padding(18).frame(maxWidth:.infinity,alignment:.leading).background(LinearGradient(colors:[.clear,bg.opacity(0.9)],startPoint:.top,endPoint:.bottom))
         }.frame(minHeight:155).clipShape(RoundedRectangle(cornerRadius:18)).overlay(RoundedRectangle(cornerRadius:18).stroke(accent.opacity(0.4),lineWidth:1))
+    }
+}
+
+struct LocalMatchView: View {
+    @State private var video: Bool
+    init(initialVideo:Bool) { _video=State(initialValue:initialVideo) }
+    var body: some View {
+        ScrollView { VStack(alignment:.leading,spacing:16) {
+            Picker("Modo de encontro",selection:$video) { Text("Texto").tag(false); Text("Vídeo").tag(true) }.pickerStyle(.segmented)
+            OrbitBanner(title:"Encontro ao vivo",subtitle:video ? "Vídeo" : "Texto · 3 minutos",symbol:"heart",accent:.pink)
+            NavigationLink("Preferências do ao vivo") { LocalFiltersView(live:true) }.frame(minHeight:44)
+            Text("Encontro indisponível: serviço e autorização adulta ainda não integrados.").foregroundStyle(.secondary)
+        }.padding(18) }.navigationTitle("Encontro ao vivo")
+    }
+}
+struct LocalFiltersView: View {
+    let live:Bool
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("zova.filters.discovery.min") private var discoveryMin=18
+    @AppStorage("zova.filters.discovery.max") private var discoveryMax=90
+    @AppStorage("zova.filters.discovery.online") private var discoveryOnline=false
+    @AppStorage("zova.filters.live.min") private var liveMin=18
+    @AppStorage("zova.filters.live.max") private var liveMax=90
+    @AppStorage("zova.filters.live.online") private var liveOnline=false
+    @State private var minAge=18
+    @State private var maxAge=90
+    @State private var online=false
+    @State private var loaded=false
+    var body: some View {
+        Form {
+            Section("Faixa etária") {
+                Stepper("Idade mínima: \(minAge)",value:$minAge,in:18...maxAge)
+                Stepper("Idade máxima: \(maxAge)",value:$maxAge,in:minAge...90)
+                Toggle("Online agora",isOn:$online)
+            }
+            Section {
+                Button("Aplicar filtros locais") {
+                    if live { liveMin=minAge;liveMax=maxAge;liveOnline=online }
+                    else { discoveryMin=minAge;discoveryMax=maxAge;discoveryOnline=online }
+                    dismiss()
+                }
+                Button("Restaurar padrão") { minAge=18;maxAge=90;online=false }
+            } footer: { Text("Aplicar salva apenas neste dispositivo. Voltar descarta o rascunho.") }
+        }.navigationTitle(live ? "Filtros ao vivo" : "Filtros de descoberta")
+        .onAppear {
+            if !loaded {
+                let minValue=live ? liveMin : discoveryMin
+                let maxValue=live ? liveMax : discoveryMax
+                minAge=min(90,max(18,minValue))
+                maxAge=min(90,max(minAge,maxValue))
+                online=live ? liveOnline : discoveryOnline
+                loaded=true
+            }
+        }
     }
 }
