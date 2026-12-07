@@ -1,0 +1,2 @@
+# Release evidence
+Baseline SHA bec2e099317f5d0f54af9a8e23f981f4f854401b: Android run 47842945288, job 146711101262, Gradle BUILD SUCCESSFUL and APK artifact 16071410740. iOS job 146711100422 cancelled. This only establishes baseline compile, not the new code. New native UI and domain tests committed; new SHA validation pending. No physical device, emulator screenshot, backend multi-account, age provider or moderation operations validated. No production release. All 56 screens are catalogued; zero screens are certified complete against all original gates.
